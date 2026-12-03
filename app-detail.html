@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>Shadow Quest RPG - Lihka Games</title>
+
+    <!-- Google Analytics (GA4) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-PCF6E1XLLZ"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-PCF6E1XLLZ');
+    </script>
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
 </head>
@@ -251,34 +261,21 @@
             </div>
         </div>
     </footer><button class="btt">&#8593;</button>
-
     <script src="js/app.js"></script>
 
-    <!-- Analytics: loads ONLY if the visitor accepted consent on the home page -->
+    <!-- GA4 events for buttons that have data-track -->
     <script>
-    (function(){
-      var consent = null;
-      try { consent = localStorage.getItem('lihka_consent'); } catch (e) {}
-      if (consent !== 'yes') return;
-      if (window.__lihkaAnalytics) return;
-      window.__lihkaAnalytics = true;
-
-      /* existing Firebase counters (same as index.html) */
-      var a = document.createElement('script');
-      a.src = 'assets/js/analytics.js';
-      document.body.appendChild(a);
-
-      var f = document.createElement('script');
-      f.type = 'module';
-      f.src = 'js/firebase-config.js';
-      document.body.appendChild(f);
-
-      /* Google Sheet visitor tracker */
-      var t = document.createElement('script');
-      t.src = 'js/lihka-tracker.js';
-      t.async = true;
-      document.body.appendChild(t);
-    })();
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest('[data-track]');
+      if (!el || typeof gtag !== 'function') return;
+      var track = el.getAttribute('data-track');
+      var appName = el.getAttribute('data-app') || document.body.getAttribute('data-app') || '';
+      if (track.indexOf('download') === 0) {
+        gtag('event', 'download_click', { app_name: appName, button: track });
+      } else {
+        gtag('event', 'ui_click', { app_name: appName, button: track });
+      }
+    });
     </script>
 </body>
 </html>
