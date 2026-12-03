@@ -7,6 +7,16 @@
 <meta name="description" content="Lihka Games – Android apps and games. Tap Get it on Google Play to view details and install.">
 <meta name="theme-color" content="#0b0f17">
 <link rel="stylesheet" href="css/style.css">
+
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PCF6E1XLLZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PCF6E1XLLZ');
+</script>
+
 <script>
 function fb(img){
   if(img.dataset.fb) return;
@@ -33,6 +43,7 @@ function fb(img){
       <h1>Our Android Apps &amp; Games</h1>
       <p>Tap “Get it on Google Play” to view details and install.</p>
     </section>
+
     <!-- ================= APPS ================= -->
     <section class="sec" id="apps" aria-labelledby="apps-title">
       <div class="sec-top"><h2 id="apps-title">Apps</h2></div>
@@ -59,6 +70,7 @@ function fb(img){
         </article>
       </div>
     </section>
+
     <!-- ================= GAMES ================= -->
     <section class="sec" id="games" aria-labelledby="games-title">
       <div class="sec-top"><h2 id="games-title">Games</h2></div>
@@ -117,6 +129,7 @@ function fb(img){
     </section>
   </div>
 </main>
+
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr-grid">
@@ -135,52 +148,33 @@ function fb(img){
     <div class="ftr-copy">© 2026 Lihka Games • support@lihka.in</div>
   </div>
 </footer>
-<div class="consent" id="consent" role="dialog" aria-label="Cookie and analytics consent">
-  <p>We use analytics to understand how this website is used. Analytics start only if you accept. See our <a href="privacy.html">Privacy Policy</a>.</p>
-  <div class="consent-btns">
-    <button type="button" class="c-no" id="cNo">Decline</button>
-    <button type="button" class="c-ok" id="cOk">Accept</button>
-  </div>
-</div>
+
 <button id="btt" type="button" aria-label="Back to top">↑</button>
+
 <script>
 (function(){
-  /* Press animation on Google Play badge (link still opens normally) */
+  /* Press animation on Google Play badge + GA4 download_click event (link still opens normally) */
   document.querySelectorAll('.gp-btn').forEach(function(b){
     b.addEventListener('click',function(){
       b.classList.remove('pressed');
       void b.offsetWidth;
       b.classList.add('pressed');
+
+      var card=b.closest('.card');
+      if(typeof gtag==='function'){
+        gtag('event','download_click',{
+          app_name: card ? card.getAttribute('data-app') : '',
+          link_url: b.href
+        });
+      }
     });
     b.addEventListener('animationend',function(){ b.classList.remove('pressed'); });
   });
+
   /* Back to top */
   var btt=document.getElementById('btt');
   window.addEventListener('scroll',function(){ btt.classList.toggle('show',window.scrollY>400); },{passive:true});
   btt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
-  /* Consent + analytics (loads only after Accept) */
-  var KEY='lihka_consent', box=document.getElementById('consent');
-  function loadAnalytics(){
-    if(window.__lihkaAnalytics) return;
-    window.__lihkaAnalytics=true;
-    /* existing Firebase counters */
-    var a=document.createElement('script'); a.src='assets/js/analytics.js'; document.body.appendChild(a);
-    var f=document.createElement('script'); f.type='module'; f.src='js/firebase-config.js'; document.body.appendChild(f);
-    /* Google Sheet visitor tracker */
-    var t=document.createElement('script'); t.src='js/lihka-tracker.js'; t.async=true; document.body.appendChild(t);
-  }
-  var saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(e){}
-  if(saved==='yes'){ loadAnalytics(); }
-  else if(saved!=='no'){ box.classList.add('show'); }
-  document.getElementById('cOk').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'yes'); }catch(e){}
-    box.classList.remove('show'); loadAnalytics();
-  });
-  document.getElementById('cNo').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'no'); }catch(e){}
-    box.classList.remove('show');
-  });
 })();
 </script>
 </body>
