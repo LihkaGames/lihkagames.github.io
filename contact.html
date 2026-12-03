@@ -7,11 +7,18 @@
 <meta name="description" content="Contact Lihka Games for support, feedback or business enquiries.">
 <meta name="theme-color" content="#0b0f17">
 <link rel="stylesheet" href="css/style.css">
+
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PCF6E1XLLZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PCF6E1XLLZ');
+</script>
 </head>
 <body>
-
 <a href="#content" class="skip">Skip to content</a>
-
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="hdr-logo" href="index.html"><span class="logo-tile">🎮</span><span>Lihka Games</span></a>
@@ -21,11 +28,9 @@
     </nav>
   </div>
 </header>
-
 <main class="wrap page" id="content">
   <h1>📧 Contact Us</h1>
   <p class="sub">We'd love to hear from you</p>
-
   <div class="c-cards">
     <div class="c-card">
       <div class="ico" aria-hidden="true">📧</div>
@@ -38,7 +43,6 @@
       <p>Within 24–48 hours</p>
     </div>
   </div>
-
   <div class="panel">
     <h2>How to get help faster</h2>
     <ul>
@@ -50,7 +54,6 @@
     <p><a class="btn" href="mailto:lihkagames@gmail.com">✉ Send Email</a></p>
   </div>
 </main>
-
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr-grid">
@@ -70,17 +73,7 @@
     <div class="ftr-copy">© 2026 Lihka Games • lihkagames@gmail.com</div>
   </div>
 </footer>
-
-<div class="consent" id="consent" role="dialog" aria-label="Cookie and analytics consent">
-  <p>We use analytics to understand how this website is used. Analytics start only if you accept. See our <a href="privacy.html">Privacy Policy</a>.</p>
-  <div class="consent-btns">
-    <button type="button" class="c-no" id="cNo">Decline</button>
-    <button type="button" class="c-ok" id="cOk">Accept</button>
-  </div>
-</div>
-
 <button id="btt" type="button" aria-label="Back to top">↑</button>
-
 <script>
 (function(){
   /* Back to top */
@@ -88,25 +81,12 @@
   window.addEventListener('scroll',function(){ btt.classList.toggle('show',window.scrollY>400); },{passive:true});
   btt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
 
-  /* Consent + analytics (loads only after Accept) */
-  var KEY='lihka_consent', box=document.getElementById('consent');
-  function loadAnalytics(){
-    if(window.__lihkaAnalytics) return;
-    window.__lihkaAnalytics=true;
-    var a=document.createElement('script'); a.src='assets/js/analytics.js'; document.body.appendChild(a);
-    var f=document.createElement('script'); f.type='module'; f.src='js/firebase-config.js'; document.body.appendChild(f);
-  }
-  var saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(e){}
-  if(saved==='yes'){ loadAnalytics(); }
-  else if(saved!=='no'){ box.classList.add('show'); }
-  document.getElementById('cOk').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'yes'); }catch(e){}
-    box.classList.remove('show'); loadAnalytics();
-  });
-  document.getElementById('cNo').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'no'); }catch(e){}
-    box.classList.remove('show');
+  /* GA4 event when someone clicks an email link */
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="mailto:"]');
+    if(a && typeof gtag==='function'){
+      gtag('event','contact_email_click',{ email_target: a.getAttribute('href').replace('mailto:','') });
+    }
   });
 })();
 </script>
