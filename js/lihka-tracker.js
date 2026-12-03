@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var ENDPOINT = 'https://script.google.com/macros/s/AKfycby8qZNETcbzZ9KdkH7NXI266fcSX3gsn-VCRqtcvpbRpCIVjA9o9tUnINjbZD7ysYnwoA/exec';
+  var ENDPOINT = 'PASTE_NEW_WEB_APP_URL_HERE'; // https://script.google.com/macros/s/XXXX/exec
   var TOKEN    = 'CHANGE_THIS_TO_YOUR_SECRET'; // must match TOKEN in Code.gs
 
   if (window.__lihkaSimpleTracker) return;
@@ -11,7 +11,7 @@
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  if (!ENDPOINT || ENDPOINT.indexOf('http') !== 0) return;
+  if (!ENDPOINT || ENDPOINT.indexOf('http') !== 0 || /PASTE_NEW_WEB_APP_URL_HERE/.test(ENDPOINT)) return;
   if (!TOKEN || TOKEN === 'CHANGE_THIS_TO_YOUR_SECRET') return;
   if (lsGet('lihka_consent') !== 'yes') return;
   if (lsGet('lk_ignore') === '1') return;
