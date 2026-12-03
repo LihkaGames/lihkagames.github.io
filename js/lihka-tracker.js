@@ -11,10 +11,10 @@
 (function () {
   'use strict';
 
-  /* ========= 1. SETTINGS – EDIT THESE TWO LINES ========= */
-  var ENDPOINT = 'PASTE_YOUR_WEB_APP_URL_HERE';   // https://script.google.com/macros/s/XXXX/exec
-  var TOKEN    = 'SAME_SECRET_AS_APPS_SCRIPT';    // must be identical to TOKEN in Apps Script
-  /* ====================================================== */
+  /* ========= 1. SETTINGS – SET YOUR SECRET TOKEN ========= */
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycby8qZNETcbzZ9KdkH7NXI266fcSX3gsn-VCRqtcvpbRpCIVjA9o9tUnINjbZD7ysYnwoA/exec';
+  var TOKEN    = 'CHANGE_THIS_TO_YOUR_SECRET'; // must be identical to TOKEN in Google Apps Script
+  /* ======================================================= */
 
   var GEO_WAIT_MS = 2500;   // max wait for location before sending the page view
   var MAX_EVENTS  = 60;     // safety limit per page load
@@ -56,7 +56,7 @@
     if (window.console) console.warn('[Lihka tracker] ENDPOINT is not set in js/lihka-tracker.js – nothing will be recorded.');
     return;
   }
-  if (!TOKEN || /SAME_SECRET/.test(TOKEN)) {
+  if (!TOKEN || /CHANGE_THIS_TO_YOUR_SECRET/.test(TOKEN)) {
     if (window.console) console.warn('[Lihka tracker] TOKEN is not set in js/lihka-tracker.js – nothing will be recorded.');
     return;
   }
@@ -302,7 +302,6 @@
     }
   });
 
-  /* Support consent granted dynamically on the current page */
   window.addEventListener('storage', function (e) {
     if (e && e.key === 'lihka_consent' && e.newValue === 'yes') sendPageview();
   });
