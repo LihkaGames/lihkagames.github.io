@@ -7,6 +7,15 @@
 <meta name="description" content="Privacy Policy for Lihka Games mobile applications, games and website.">
 <meta name="theme-color" content="#0b0f17">
 <link rel="stylesheet" href="css/style.css">
+
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-PCF6E1XLLZ"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-PCF6E1XLLZ');
+</script>
 </head>
 <body>
 <a href="#content" class="skip">Skip to content</a>
@@ -40,19 +49,19 @@
     </ul>
     <h2>3. Children's Privacy</h2>
     <p>Our Applications do not knowingly collect any personal information from children. We strive to ensure that our advertising partners comply with the Children's Online Privacy Protection Act (COPPA) and other global safety regulations regarding the delivery of age-appropriate advertisements.</p>
-    <h2>4. Website Analytics</h2>
-    <p>Our website does not require an account and does not ask you for personal information. Analytics on the website start <strong>only if you click "Accept"</strong> in the consent banner. If you click "Decline", no analytics scripts are loaded.</p>
-    <p>If you accept, we collect anonymous usage information, including:</p>
+    <h2>4. Website Analytics (Google Analytics)</h2>
+    <p>Our website does not require an account and does not ask you for personal information. To understand how the website is used, we use <strong>Google Analytics 4</strong>, a web analytics service provided by Google LLC. Google Analytics uses cookies and similar technologies to collect usage information about visitors to this website.</p>
+    <p>Google Analytics may collect the following information:</p>
     <ul>
       <li><strong>Pages and clicks:</strong> which pages you view, which app or game buttons you click (for example, Google Play links), and clicks on email or outbound links.</li>
-      <li><strong>Behavior:</strong> how far you scroll and how long you actively stay on a page.</li>
+      <li><strong>Behavior:</strong> how far you scroll and how long you stay on a page.</li>
       <li><strong>Device information:</strong> device type (mobile, tablet or desktop), operating system, browser, screen size and language.</li>
-      <li><strong>Approximate location:</strong> country, region and city, estimated from your IP address. We do not store your IP address and we do not collect precise GPS location.</li>
+      <li><strong>Approximate location:</strong> country, region and city, estimated by Google from your IP address. Google Analytics 4 does not log or store individual IP addresses, and we do not collect precise GPS location.</li>
       <li><strong>Referrer:</strong> the website or campaign that sent you to us.</li>
-      <li><strong>Anonymous identifiers:</strong> a random visitor ID stored in your browser's local storage and a random session ID stored in session storage, used only to tell new visitors from returning ones and to group one visit together. They contain no personal information.</li>
+      <li><strong>Anonymous identifiers:</strong> a random identifier stored in a cookie in your browser, used to tell new visitors from returning ones and to group one visit together. It contains no personal information.</li>
     </ul>
-    <p><strong>How this data is processed:</strong> Usage events are stored in a private Google Sheet managed by us (using Google Sheets and Google Apps Script), and simple visit and download counters are stored in Google Firebase. To estimate approximate location, your browser sends a request to a third-party IP-geolocation service (such as ipwho.is or ipapi.co), which receives your IP address in order to respond. Please see the privacy policies of those services for details. We use this data only to understand how the website is used and to improve our apps and games. We do not sell it or use it to identify you.</p>
-    <p><strong>Your choices:</strong> You can click "Decline" in the banner to opt out. To change your choice later, clear this website's data (site data or local storage) in your browser settings and the banner will appear again. You can also block analytics with a browser extension or your browser's privacy settings. If you want any analytics data deleted, email us at the address below.</p>
+    <p><strong>How this data is used:</strong> We use this data only to understand how the website is used and to improve our apps and games. We do not sell it or use it to identify you. The data is processed by Google according to <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google's Privacy Policy</a>. You can learn more about how Google uses data from sites that use its services at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">https://policies.google.com/technologies/partner-sites</a>.</p>
+    <p><strong>Your choices:</strong> You can opt out of Google Analytics by installing the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer">Google Analytics Opt-out Browser Add-on</a>, by blocking cookies in your browser settings, or by using a browser extension or privacy setting that blocks analytics. If you have questions about the analytics data collected on this website, email us at the address below.</p>
     <h2>5. Consent</h2>
     <p>By downloading and using any of our Applications, you hereby consent to our Privacy Policy and agree to its terms.</p>
     <h2>6. Contact Information</h2>
@@ -80,13 +89,6 @@
     <div class="ftr-copy">© 2026 Lihka Games • lihkagames@gmail.com</div>
   </div>
 </footer>
-<div class="consent" id="consent" role="dialog" aria-label="Cookie and analytics consent">
-  <p>We use analytics to understand how this website is used. Analytics start only if you accept. See our <a href="privacy.html">Privacy Policy</a>.</p>
-  <div class="consent-btns">
-    <button type="button" class="c-no" id="cNo">Decline</button>
-    <button type="button" class="c-ok" id="cOk">Accept</button>
-  </div>
-</div>
 <button id="btt" type="button" aria-label="Back to top">↑</button>
 <script>
 (function(){
@@ -94,29 +96,6 @@
   var btt=document.getElementById('btt');
   window.addEventListener('scroll',function(){ btt.classList.toggle('show',window.scrollY>400); },{passive:true});
   btt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
-  /* Consent + analytics (loads only after Accept) */
-  var KEY='lihka_consent', box=document.getElementById('consent');
-  function loadAnalytics(){
-    if(window.__lihkaAnalytics) return;
-    window.__lihkaAnalytics=true;
-    /* existing Firebase counters */
-    var a=document.createElement('script'); a.src='assets/js/analytics.js'; document.body.appendChild(a);
-    var f=document.createElement('script'); f.type='module'; f.src='js/firebase-config.js'; document.body.appendChild(f);
-    /* Google Sheet visitor tracker */
-    var t=document.createElement('script'); t.src='js/lihka-tracker.js'; t.async=true; document.body.appendChild(t);
-  }
-  var saved=null;
-  try{ saved=localStorage.getItem(KEY); }catch(e){}
-  if(saved==='yes'){ loadAnalytics(); }
-  else if(saved!=='no'){ box.classList.add('show'); }
-  document.getElementById('cOk').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'yes'); }catch(e){}
-    box.classList.remove('show'); loadAnalytics();
-  });
-  document.getElementById('cNo').addEventListener('click',function(){
-    try{ localStorage.setItem(KEY,'no'); }catch(e){}
-    box.classList.remove('show');
-  });
 })();
 </script>
 </body>
