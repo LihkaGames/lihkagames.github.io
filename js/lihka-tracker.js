@@ -1,4 +1,4 @@
-/*  Lihka Games – visitor analytics → Google Sheet  */
+/*  Lihka Games – visitor analytics → Google Sheet  (v2) */
 (function () {
   'use strict';
   var ENDPOINT = 'PASTE_YOUR_WEB_APP_URL_HERE';       // https://script.google.com/macros/s/.../exec
@@ -8,7 +8,7 @@
   /* --- skip: your own visits, localhost, admin page --- */
   try {
     var qs = new URLSearchParams(location.search);
-    if (qs.get('ignore') === '1') localStorage.setItem('lk_ignore', '1');   // visit lihka.in/?ignore=1 on your devices
+    if (qs.get('ignore') === '1') localStorage.setItem('lk_ignore', '1');
     if (qs.get('ignore') === '0') localStorage.removeItem('lk_ignore');
     if (localStorage.getItem('lk_ignore') === '1') return;
   } catch (e) {}
@@ -54,43 +54,69 @@
   var utm = '';
   try { utm = new URLSearchParams(location.search).get('utm_source') || ''; } catch (e) {}
 
-  /* --- approximate location (city level, from IP; IP itself is NOT stored) --- */
+  /* --- approximate location (IP based; the IP itself is NOT stored) --- */
   var tzName = '';
   try { tzName = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
   var geo = { country: '', region: '', city: '', tz: tzName }, geoReady = false;
 
-  function getJSON(url) {
+  function getJSON(url, ms) {
     var ctl = window.AbortController ? new AbortController() : null;
-    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 4000);
-    return fetch(url, { signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(t); return r.json(); });
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 3500);
+    return fetch(url, { signal: ctl ? ctl.signal : undefined, cache: 'no-store' })
+      .then(function (r) { clearTimeout(t); if (!r.ok) throw 0; return r.json(); });
+  }
+  function countryName(code) {
+    try { return new Intl.DisplayNames(['en'], { type: 'region' }).of(code) || code; }
+    catch (e) { return code; }
+  }
+  var providers = [
+    { url: 'https://ipwho.is/', map: function (d) {
+        if (!d || d.success === false || !d.country) return null;
+        return { country: d.country, region: d.region, city: d.city, tz: d.timezone && d.timezone.id }; } },
+    { url: 'https://get.geojs.io/v1/ip/geo.json', map: function (d) {
+        if (!d || !d.country) return null;
+        return { country: d.country, region: d.region, city: d.city, tz: d.timezone }; } },
+    { url: 'https://ipapi.co/json/', map: function (d) {
+        if (!d || d.error || !d.country_name) return null;
+        return { country: d.country_name, region: d.region, city: d.city, tz: d.timezone }; } },
+    { url: 'https://api.country.is/', map: function (d) {          // country only
+        if (!d || !d.country) return null;
+        return { country: countryName(d.country), region: '', city: '', tz: '' }; } }
+  ];
+  var tzCountry = { 'Asia/Kolkata': 'India', 'Asia/Calcutta': 'India', 'Asia/Dubai': 'United Arab Emirates',
+    'Asia/Karachi': 'Pakistan', 'Asia/Dhaka': 'Bangladesh', 'Asia/Kathmandu': 'Nepal',
+    'Asia/Colombo': 'Sri Lanka', 'Europe/London': 'United Kingdom', 'America/New_York': 'United States',
+    'America/Chicago': 'United States', 'America/Los_Angeles': 'United States', 'Asia/Singapore': 'Singapore' };
+
+  function lookup(i) {
+    if (i >= providers.length) return Promise.resolve(null);
+    return getJSON(providers[i].url).then(function (d) {
+      var g = providers[i].map(d);
+      if (!g) throw 0;
+      return g;
+    }).catch(function () { return lookup(i + 1); });
   }
   var geoPromise = (function () {
     try {
       var c = sessionStorage.getItem('lk_geo');
       if (c) { geo = JSON.parse(c); geoReady = true; return Promise.resolve(); }
     } catch (e) {}
-    return getJSON('https://ipwho.is/')
-      .then(function (d) {
-        if (!d || d.success === false) throw 0;
-        geo = { country: d.country || '', region: d.region || '', city: d.city || '',
-                tz: (d.timezone && d.timezone.id) || tzName };
-      })
-      .catch(function () {
-        return getJSON('https://ipapi.co/json/').then(function (d) {
-          if (!d || d.error) throw 0;
-          geo = { country: d.country_name || '', region: d.region || '', city: d.city || '', tz: d.timezone || tzName };
-        });
-      })
-      .then(function () { if (geo.country) sessionStorage.setItem('lk_geo', JSON.stringify(geo)); })
-      .catch(function () {})
-      .then(function () { geoReady = true; });
+    return Promise.race([
+      lookup(0),
+      new Promise(function (res) { setTimeout(function () { res(null); }, 7000); })   // never wait more than 7s
+    ]).then(function (g) {
+      if (g) {
+        geo = { country: g.country || '', region: g.region || '', city: g.city || '', tz: g.tz || tzName };
+      } else if (tzCountry[tzName]) {
+        geo = { country: tzCountry[tzName], region: '', city: '', tz: tzName };     // last-resort fallback
+      }
+      if (geo.country) { try { sessionStorage.setItem('lk_geo', JSON.stringify(geo)); } catch (e) {} }
+    }).catch(function () {}).then(function () { geoReady = true; });
   })();
 
   /* --- sending --- */
   function build(event, o) {
     o = o || {};
-    var params = new URLSearchParams(location.search);
     return {
       t: TOKEN, event: event,
       app: o.app || '', target: o.target || '', detail: o.detail || '',
@@ -118,13 +144,13 @@
     if (now || geoReady) post(build(event, o), true);
     else geoPromise.then(function () { post(build(event, o), false); });
   }
-  window.LihkaTrack = function (event, data) { track(event, data); };   // custom use
+  window.LihkaTrack = function (event, data) { track(event, data); };
 
   /* --- page view --- */
   var pageApp = '';
   try {
     var q = new URLSearchParams(location.search);
-    pageApp = document.body && document.body.getAttribute('data-app') ||
+    pageApp = (document.body && document.body.getAttribute('data-app')) ||
               q.get('app') || q.get('name') || q.get('id') || '';
   } catch (e) {}
   track('pageview', { app: pageApp });
@@ -144,6 +170,10 @@
     var holder = el.closest('[data-app]');
     var app = holder ? holder.getAttribute('data-app') : '';
 
+    if (el.hasAttribute('data-track')) {                      // explicit buttons first
+      track('button_click', { app: app, detail: el.getAttribute('data-track') });
+      return;
+    }
     if (/play\.google\.com\/store\/apps\/details/i.test(href)) {
       var id = ''; try { id = new URL(href).searchParams.get('id') || ''; } catch (x) {}
       track('app_click', { app: app || guessName(el, id), target: href, detail: 'play_store' });
@@ -156,8 +186,6 @@
       track('contact_click', { target: href, detail: href.split(':')[0] });
     } else if (href && /^https?:/i.test(href) && el.hostname !== location.hostname) {
       track('outbound_click', { app: app, target: href, detail: el.hostname });
-    } else if (el.hasAttribute('data-track')) {
-      track('button_click', { app: app, detail: el.getAttribute('data-track') });
     }
   }, true);
 
