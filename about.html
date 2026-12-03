@@ -9,9 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
 <a href="#content" class="skip">Skip to content</a>
-
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="hdr-logo" href="index.html"><span class="logo-tile">🎮</span><span>Lihka Games</span></a>
@@ -21,15 +19,12 @@
     </nav>
   </div>
 </header>
-
 <main class="wrap page" id="content">
   <h1>About Lihka Games</h1>
   <p class="sub">Our official apps &amp; games portfolio</p>
-
   <div class="panel">
     <h2>Who We Are</h2>
     <p>Welcome to Lihka Games! We are passionate creators dedicated to building engaging games and useful Android applications. This website is our official portfolio, where you can find all of our apps and games in one place.</p>
-
     <h2>What We Offer</h2>
     <ul>
       <li>A complete list of our Android apps and games</li>
@@ -37,14 +32,11 @@
       <li>Descriptions, screenshots, ratings and data safety details on Google Play</li>
       <li>Easy and safe installation through Google Play</li>
     </ul>
-
     <h2>Contact</h2>
     <p>Questions or feedback? Email us at <a href="mailto:support@lihka.in">support@lihka.in</a>.</p>
-
     <p><a class="btn" href="index.html">← Back to Home</a></p>
   </div>
 </main>
-
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr-grid">
@@ -63,7 +55,6 @@
     <div class="ftr-copy">© 2026 Lihka Games • lihkagames@gmail.com</div>
   </div>
 </footer>
-
 <div class="consent" id="consent" role="dialog" aria-label="Cookie and analytics consent">
   <p>We use analytics to understand how this website is used. Analytics start only if you accept. See our <a href="privacy.html">Privacy Policy</a>.</p>
   <div class="consent-btns">
@@ -71,23 +62,23 @@
     <button type="button" class="c-ok" id="cOk">Accept</button>
   </div>
 </div>
-
 <button id="btt" type="button" aria-label="Back to top">↑</button>
-
 <script>
 (function(){
   /* Back to top */
   var btt=document.getElementById('btt');
   window.addEventListener('scroll',function(){ btt.classList.toggle('show',window.scrollY>400); },{passive:true});
   btt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
-
   /* Consent + analytics (loads only after Accept) */
   var KEY='lihka_consent', box=document.getElementById('consent');
   function loadAnalytics(){
     if(window.__lihkaAnalytics) return;
     window.__lihkaAnalytics=true;
+    /* existing Firebase counters */
     var a=document.createElement('script'); a.src='assets/js/analytics.js'; document.body.appendChild(a);
     var f=document.createElement('script'); f.type='module'; f.src='js/firebase-config.js'; document.body.appendChild(f);
+    /* Google Sheet visitor tracker */
+    var t=document.createElement('script'); t.src='js/lihka-tracker.js'; t.async=true; document.body.appendChild(t);
   }
   var saved=null;
   try{ saved=localStorage.getItem(KEY); }catch(e){}
