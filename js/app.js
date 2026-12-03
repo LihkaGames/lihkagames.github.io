@@ -1,6 +1,7 @@
 // =============================================
 // Lihka Games - app.js | Premium 2026 Edition
 // =============================================
+
 (function () {
   'use strict';
 
@@ -18,6 +19,7 @@
     if (menuBtn) menuBtn.classList.add('active');
     document.body.classList.add('no-scroll');
   }
+
   function closeMenu() {
     if (mobNav) mobNav.classList.remove('open');
     if (mobOverlay) mobOverlay.classList.remove('open');
@@ -33,11 +35,14 @@
       else openMenu();
     });
   }
+
   if (mobClose) mobClose.addEventListener('click', closeMenu);
   if (mobOverlay) mobOverlay.addEventListener('click', closeMenu);
+
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMenu();
   });
+
   if (mobNav) {
     mobNav.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', closeMenu);
@@ -49,6 +54,7 @@
     window.addEventListener('scroll', function () {
       btt.classList.toggle('show', window.scrollY > 300);
     }, { passive: true });
+
     btt.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -60,13 +66,16 @@
       var v = headerSearch.value.trim();
       if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
     };
+
     headerSearch.addEventListener('keydown', function (e) {
       if (e.key === 'Enter') goSearch();
     });
+
     var headerBtn = headerSearch.parentElement && headerSearch.parentElement.querySelector('button');
     if (headerBtn) headerBtn.addEventListener('click', goSearch);
   }
 })();
+
 
 // =============================================
 // SEARCH PAGE (runs only on search.html)
@@ -78,8 +87,8 @@
 
   // ---------- SEARCH DATABASE ----------
   // Keep "name" identical to the app name used on index.html (data-app),
-  // so the Sheet counts one app under one name.
-  // soon:true = no download yet (shows "Coming soon", not tracked).
+  // so Google Analytics shows one app under one name.
+  // soon:true = no download yet (shows "Coming soon").
   var DB = [
     { name: "Block Fusion",                 type: "game", keys: "puzzle blocks merge",      link: "https://github.com/LihkaGames/Block-Fusion-Game/raw/refs/heads/main/Block%20Fusion.apk" },
     { name: "Blitz Storm Arena",            type: "game", keys: "shooter action battle",    link: "https://github.com/LihkaGames/Blitz-Storm-Arena/raw/refs/heads/main/Blitz%20Storm%20Arena.apk" },
@@ -177,6 +186,7 @@
     .srr:nth-child(8)  { animation-delay: 0.24s; }
     .srr:nth-child(9)  { animation-delay: 0.27s; }
     .srr:nth-child(10) { animation-delay: 0.30s; }
+
     @keyframes rowSlideIn {
       from { opacity: 0; transform: translateY(20px) scale(0.96); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
@@ -207,6 +217,7 @@
       transition: opacity 0.35s ease;
     }
     .srr:hover::after { opacity: 1; }
+
     .srr:hover {
       transform: translateX(6px) scale(1.01);
       border-color: rgba(0, 200, 83, 0.2);
@@ -267,6 +278,7 @@
     }
 
     .srr-info { min-width: 0; flex: 1; }
+
     .srr-name {
       font-weight: 700;
       font-size: 0.95rem;
@@ -279,6 +291,7 @@
       transition: color 0.3s ease;
     }
     .srr:hover .srr-name { color: #fff; }
+
     .srr-meta {
       display: flex;
       align-items: center;
@@ -296,6 +309,7 @@
       background: #333;
       flex-shrink: 0;
     }
+
     .srr-badge {
       display: inline-flex;
       align-items: center;
@@ -386,6 +400,7 @@
       transform: translateY(0) scale(0.96);
       box-shadow: 0 2px 8px rgba(0,200,83,0.3);
     }
+
     .srr-btn-icon {
       display: inline-block;
       animation: iconBounce 2s ease-in-out infinite;
@@ -402,7 +417,7 @@
       50%      { transform: translateY(3px); }
     }
 
-    /* "Coming soon" label (no link, not tracked) */
+    /* "Coming soon" label (no link) */
     .srr-btn-soon {
       background: rgba(255,255,255,0.06);
       color: #777 !important;
@@ -575,6 +590,7 @@
 
     var params = new URLSearchParams(window.location.search);
     var query  = params.get('q') || '';
+
     var qdEl   = document.getElementById('qd');
     var rcEl   = document.getElementById('rc');
     var resEl  = document.getElementById('search-results');
@@ -640,7 +656,7 @@
 
         var action = item.soon
           ? '<span class="srr-btn srr-btn-soon">Coming soon</span>'
-          : '<a href="' + escHtml(item.link) + '" class="srr-btn" data-track="Search result" rel="noopener" download>' +
+          : '<a href="' + escHtml(item.link) + '" class="srr-btn" rel="noopener" download>' +
               '<span class="srr-btn-icon">⬇</span>Download' +
             '</a>';
 
@@ -671,6 +687,7 @@
     if (siEl) {
       siEl.value = query;
       var searchTimer;
+
       siEl.addEventListener('input', function () {
         clearTimeout(searchTimer);
         if (resEl && siEl.value.trim()) {
@@ -681,6 +698,7 @@
           runSearch(siEl.value.trim());
         }, 280);
       });
+
       siEl.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') {
           var v = siEl.value.trim();
@@ -697,8 +715,21 @@
       if (siEl) siEl.value = q;
       runSearch(q);
     }
+
     if (resEl) {
-      resEl.addEventListener('click', function (e) { useTag(e.target); });
+      resEl.addEventListener('click', function (e) {
+        // Google Analytics: count a click on a result's Download button
+        var dl = e.target.closest ? e.target.closest('a.srr-btn') : null;
+        if (dl && typeof gtag === 'function') {
+          var row = dl.closest('.srr');
+          gtag('event', 'download_click', {
+            app_name: row ? row.getAttribute('data-app') : '',
+            link_url: dl.href,
+            source: 'search'
+          });
+        }
+        useTag(e.target);
+      });
       resEl.addEventListener('keydown', function (e) {
         if (e.key === 'Enter') useTag(e.target);
       });
