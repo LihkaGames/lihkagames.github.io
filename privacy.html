@@ -9,9 +9,7 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
 <a href="#content" class="skip">Skip to content</a>
-
 <header class="hdr">
   <div class="wrap hdr-in">
     <a class="hdr-logo" href="index.html"><span class="logo-tile">🎮</span><span>Lihka Games</span></a>
@@ -21,15 +19,11 @@
     </nav>
   </div>
 </header>
-
 <main class="wrap page" id="content">
   <h1>🔒 Privacy Policy</h1>
   <p class="sub">Privacy Policy for Lihka Games • Last updated: 2026</p>
-
   <div class="panel">
-
     <p>This Privacy Policy applies to all mobile applications and games (the "Applications") developed by Lihka Games, and to the Lihka Games website (lihka.in / lihkagames.github.io). We are committed to protecting user privacy and providing a transparent experience.</p>
-
     <h2>1. Information Collection and Use</h2>
     <p>Our Applications are designed to be played and used without the need for user accounts or the collection of personal data.</p>
     <ul>
@@ -37,7 +31,6 @@
       <li><strong>No Financial Data:</strong> All Applications are completely free to use. We do not offer in-app purchases and therefore do not request or store any credit card or billing information.</li>
       <li><strong>No First-Party Tracking in the Applications:</strong> We do not use any internal analytics or tracking software to monitor your individual behavior within the Applications.</li>
     </ul>
-
     <h2>2. Third-Party Advertising</h2>
     <p>To support the development and maintenance of these free Applications, we display advertisements from the following third-party networks. These partners may collect and use non-personal data (such as your device's unique Advertising ID, IP address, and device model) to serve relevant ads and prevent fraud.</p>
     <p>Please review the privacy policies of our advertising partners for more details:</p>
@@ -45,24 +38,29 @@
       <li><strong>Google AdMob:</strong> <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">https://policies.google.com/privacy</a></li>
       <li><strong>Unity Ads:</strong> <a href="https://unity3d.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer">https://unity3d.com/legal/privacy-policy</a></li>
     </ul>
-
     <h2>3. Children's Privacy</h2>
     <p>Our Applications do not knowingly collect any personal information from children. We strive to ensure that our advertising partners comply with the Children's Online Privacy Protection Act (COPPA) and other global safety regulations regarding the delivery of age-appropriate advertisements.</p>
-
     <h2>4. Website Analytics</h2>
-    <p>Our website does not require an account and does not ask you for personal information. If you click "Accept" in the consent banner, we load Google Analytics / Firebase to collect anonymous usage information such as pages viewed, device type, browser and approximate location. If you click "Decline", these analytics scripts are not loaded. You can clear your browser's site data to see the banner again and change your choice.</p>
-
+    <p>Our website does not require an account and does not ask you for personal information. Analytics on the website start <strong>only if you click "Accept"</strong> in the consent banner. If you click "Decline", no analytics scripts are loaded.</p>
+    <p>If you accept, we collect anonymous usage information, including:</p>
+    <ul>
+      <li><strong>Pages and clicks:</strong> which pages you view, which app or game buttons you click (for example, Google Play links), and clicks on email or outbound links.</li>
+      <li><strong>Behavior:</strong> how far you scroll and how long you actively stay on a page.</li>
+      <li><strong>Device information:</strong> device type (mobile, tablet or desktop), operating system, browser, screen size and language.</li>
+      <li><strong>Approximate location:</strong> country, region and city, estimated from your IP address. We do not store your IP address and we do not collect precise GPS location.</li>
+      <li><strong>Referrer:</strong> the website or campaign that sent you to us.</li>
+      <li><strong>Anonymous identifiers:</strong> a random visitor ID stored in your browser's local storage and a random session ID stored in session storage, used only to tell new visitors from returning ones and to group one visit together. They contain no personal information.</li>
+    </ul>
+    <p><strong>How this data is processed:</strong> Usage events are stored in a private Google Sheet managed by us (using Google Sheets and Google Apps Script), and simple visit and download counters are stored in Google Firebase. To estimate approximate location, your browser sends a request to a third-party IP-geolocation service (such as ipwho.is or ipapi.co), which receives your IP address in order to respond. Please see the privacy policies of those services for details. We use this data only to understand how the website is used and to improve our apps and games. We do not sell it or use it to identify you.</p>
+    <p><strong>Your choices:</strong> You can click "Decline" in the banner to opt out. To change your choice later, clear this website's data (site data or local storage) in your browser settings and the banner will appear again. You can also block analytics with a browser extension or your browser's privacy settings. If you want any analytics data deleted, email us at the address below.</p>
     <h2>5. Consent</h2>
     <p>By downloading and using any of our Applications, you hereby consent to our Privacy Policy and agree to its terms.</p>
-
     <h2>6. Contact Information</h2>
     <p>If you have any questions or suggestions regarding this Privacy Policy, please contact us at:</p>
     <p>Email: <a href="mailto:support@lihka.in">support@lihka.in</a></p>
-
     <p><a class="btn" href="index.html">← Back to Home</a></p>
   </div>
 </main>
-
 <footer class="ftr">
   <div class="wrap">
     <div class="ftr-grid">
@@ -82,7 +80,6 @@
     <div class="ftr-copy">© 2026 Lihka Games • lihkagames@gmail.com</div>
   </div>
 </footer>
-
 <div class="consent" id="consent" role="dialog" aria-label="Cookie and analytics consent">
   <p>We use analytics to understand how this website is used. Analytics start only if you accept. See our <a href="privacy.html">Privacy Policy</a>.</p>
   <div class="consent-btns">
@@ -90,23 +87,23 @@
     <button type="button" class="c-ok" id="cOk">Accept</button>
   </div>
 </div>
-
 <button id="btt" type="button" aria-label="Back to top">↑</button>
-
 <script>
 (function(){
   /* Back to top */
   var btt=document.getElementById('btt');
   window.addEventListener('scroll',function(){ btt.classList.toggle('show',window.scrollY>400); },{passive:true});
   btt.addEventListener('click',function(){ window.scrollTo({top:0,behavior:'smooth'}); });
-
   /* Consent + analytics (loads only after Accept) */
   var KEY='lihka_consent', box=document.getElementById('consent');
   function loadAnalytics(){
     if(window.__lihkaAnalytics) return;
     window.__lihkaAnalytics=true;
+    /* existing Firebase counters */
     var a=document.createElement('script'); a.src='assets/js/analytics.js'; document.body.appendChild(a);
     var f=document.createElement('script'); f.type='module'; f.src='js/firebase-config.js'; document.body.appendChild(f);
+    /* Google Sheet visitor tracker */
+    var t=document.createElement('script'); t.src='js/lihka-tracker.js'; t.async=true; document.body.appendChild(t);
   }
   var saved=null;
   try{ saved=localStorage.getItem(KEY); }catch(e){}
