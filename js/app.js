@@ -5,40 +5,39 @@
   'use strict';
 
   // ===== MOBILE MENU =====
-  const menuBtn = document.querySelector('.menu-btn');
-  const mobNav = document.querySelector('.mob-nav');
-  const mobClose = document.querySelector('.mob-close');
-  const mobOverlay = document.querySelector('.mob-overlay');
-  const btt = document.querySelector('.btt');
-  const headerSearch = document.getElementById('hs');
+  var menuBtn = document.querySelector('.menu-btn');
+  var mobNav = document.querySelector('.mob-nav');
+  var mobClose = document.querySelector('.mob-close');
+  var mobOverlay = document.querySelector('.mob-overlay');
+  var btt = document.querySelector('.btt');
+  var headerSearch = document.getElementById('hs');
 
   function openMenu() {
-    mobNav && mobNav.classList.add('open');
-    mobOverlay && mobOverlay.classList.add('open');
-    menuBtn && menuBtn.classList.add('active');
+    if (mobNav) mobNav.classList.add('open');
+    if (mobOverlay) mobOverlay.classList.add('open');
+    if (menuBtn) menuBtn.classList.add('active');
     document.body.classList.add('no-scroll');
   }
-
   function closeMenu() {
-    mobNav && mobNav.classList.remove('open');
-    mobOverlay && mobOverlay.classList.remove('open');
-    menuBtn && menuBtn.classList.remove('active');
+    if (mobNav) mobNav.classList.remove('open');
+    if (mobOverlay) mobOverlay.classList.remove('open');
+    if (menuBtn) menuBtn.classList.remove('active');
     document.body.classList.remove('no-scroll');
   }
 
-  menuBtn && menuBtn.addEventListener('click', function (e) {
-    e.preventDefault();
-    e.stopPropagation();
-    mobNav && mobNav.classList.contains('open') ? closeMenu() : openMenu();
-  });
-
-  mobClose && mobClose.addEventListener('click', closeMenu);
-  mobOverlay && mobOverlay.addEventListener('click', closeMenu);
-
+  if (menuBtn) {
+    menuBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (mobNav && mobNav.classList.contains('open')) closeMenu();
+      else openMenu();
+    });
+  }
+  if (mobClose) mobClose.addEventListener('click', closeMenu);
+  if (mobOverlay) mobOverlay.addEventListener('click', closeMenu);
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') closeMenu();
   });
-
   if (mobNav) {
     mobNav.querySelectorAll('a').forEach(function (a) {
       a.addEventListener('click', closeMenu);
@@ -49,7 +48,7 @@
   if (btt) {
     window.addEventListener('scroll', function () {
       btt.classList.toggle('show', window.scrollY > 300);
-    });
+    }, { passive: true });
     btt.addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -57,54 +56,57 @@
 
   // ===== HEADER SEARCH =====
   if (headerSearch) {
-    function doSearch() {
+    var goSearch = function () {
       var v = headerSearch.value.trim();
       if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
-    }
+    };
     headerSearch.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') doSearch();
+      if (e.key === 'Enter') goSearch();
     });
-    var searchBtn = headerSearch.parentElement.querySelector('button');
-    searchBtn && searchBtn.addEventListener('click', doSearch);
+    var headerBtn = headerSearch.parentElement && headerSearch.parentElement.querySelector('button');
+    if (headerBtn) headerBtn.addEventListener('click', goSearch);
   }
-
 })();
 
 // =============================================
-// SEARCH DATABASE
+// SEARCH PAGE (runs only on search.html)
 // =============================================
-var DB = [
-  { name: "Block Fusion",                 type: "game", link: "https://github.com/LihkaGames/Block-Fusion-Game/raw/refs/heads/main/Block%20Fusion.apk" },
-  { name: "Blitz Storm Arena",            type: "game", link: "https://github.com/LihkaGames/Blitz-Storm-Arena/raw/refs/heads/main/Blitz%20Storm%20Arena.apk" },
-  { name: "Crystal Cascade",              type: "game", link: "https://github.com/LihkaGames/Crystal-Cascade-Game/raw/refs/heads/main/Crystal%20Cascade.apk" },
-  { name: "Disc Strike Arena",            type: "game", link: "https://github.com/LihkaGames/Disc-Strike-Arena-Game/releases/download/v1.0/Disc.Strike.Arena.apk" },
-  { name: "Roll Master Quest: Ludo Game", type: "game", link: "https://github.com/LihkaGames/Roll-Master-Quest-Ludo-Game/releases/download/v1.0.0/Roll.Master.Quest.apk" },
-  { name: "Serpent Surge",                type: "game", link: "https://github.com/LihkaGames/Serpent-Surge-Game/releases/download/v1.0.0/Serpent.Surge.apk" },
-  { name: "Turbo Trail Racer",            type: "game", link: "https://github.com/LihkaGames/Turbo-Trail-Racer-Game/releases/download/v1.0.0/Turbo.Trail.Racer.apk" },
-  { name: "Precision Shot",               type: "game", link: "https://github.com/LihkaGames/Precision-Shot-Game/releases/download/v1.0.0/Precision.Shot.apk" },
-  { name: "Phantom Strike",               type: "game", link: "https://github.com/LihkaGames/Phantom-Strike-Game/releases/download/v1.0.0/Phantom.Strike.apk" },
-  { name: "Glass Velocity",               type: "game", link: "https://github.com/LihkaGames/Glass-Velocity-Game/releases/download/v1.0.0/Glass.Velocity.apk" },
-  { name: "Axe Splitter",                 type: "game", link: "https://github.com/LihkaGames/Axe-Splitter-Game/releases/download/v1.0.0/Axe.Splitter.apk" },
-  { name: "Toon Crosser",                 type: "game", link: "https://github.com/LihkaGames/Toon-Crosser-Game/releases/download/v1.0.0/Toon.Crosser.apk" },
-  { name: "PhotoEdit Pro",                type: "app",  link: "#" },
-  { name: "CloudNote Plus",               type: "app",  link: "#" },
-  { name: "FitTrack Health",              type: "app",  link: "#" },
-  { name: "MusicBox Stream",              type: "app",  link: "#" },
-  { name: "VideoMaker",                   type: "app",  link: "#" },
-  { name: "Social Connect",               type: "app",  link: "#" }
-];
+(function () {
+  'use strict';
 
-// =============================================
-// PREMIUM 2026 STYLES INJECTION
-// =============================================
-(function injectStyle() {
-  var style = document.createElement('style');
-  style.textContent = `
+  if (!/\/search(\.html)?\/?$/i.test(location.pathname)) return;
 
-    /* ── GLOBAL SEARCH PAGE RESET ── */
+  // ---------- SEARCH DATABASE ----------
+  // Keep "name" identical to the app name used on index.html (data-app),
+  // so the Sheet counts one app under one name.
+  // soon:true = no download yet (shows "Coming soon", not tracked).
+  var DB = [
+    { name: "Block Fusion",                 type: "game", keys: "puzzle blocks merge",      link: "https://github.com/LihkaGames/Block-Fusion-Game/raw/refs/heads/main/Block%20Fusion.apk" },
+    { name: "Blitz Storm Arena",            type: "game", keys: "shooter action battle",    link: "https://github.com/LihkaGames/Blitz-Storm-Arena/raw/refs/heads/main/Blitz%20Storm%20Arena.apk" },
+    { name: "Crystal Cascade",              type: "game", keys: "puzzle match gems",        link: "https://github.com/LihkaGames/Crystal-Cascade-Game/raw/refs/heads/main/Crystal%20Cascade.apk" },
+    { name: "Disc Strike Arena",            type: "game", keys: "arcade action sports",     link: "https://github.com/LihkaGames/Disc-Strike-Arena-Game/releases/download/v1.0/Disc.Strike.Arena.apk" },
+    { name: "Roll Master Quest: Ludo Game", type: "game", keys: "ludo board dice",          link: "https://github.com/LihkaGames/Roll-Master-Quest-Ludo-Game/releases/download/v1.0.0/Roll.Master.Quest.apk" },
+    { name: "Serpent Surge",                type: "game", keys: "snake arcade",             link: "https://github.com/LihkaGames/Serpent-Surge-Game/releases/download/v1.0.0/Serpent.Surge.apk" },
+    { name: "Turbo Trail Racer",            type: "game", keys: "racing race car driving",  link: "https://github.com/LihkaGames/Turbo-Trail-Racer-Game/releases/download/v1.0.0/Turbo.Trail.Racer.apk" },
+    { name: "Precision Shot",               type: "game", keys: "shooting aim sniper",      link: "https://github.com/LihkaGames/Precision-Shot-Game/releases/download/v1.0.0/Precision.Shot.apk" },
+    { name: "Phantom Strike",               type: "game", keys: "action fighting shooter",  link: "https://github.com/LihkaGames/Phantom-Strike-Game/releases/download/v1.0.0/Phantom.Strike.apk" },
+    { name: "Glass Velocity",               type: "game", keys: "arcade speed runner",      link: "https://github.com/LihkaGames/Glass-Velocity-Game/releases/download/v1.0.0/Glass.Velocity.apk" },
+    { name: "Axe Splitter",                 type: "game", keys: "arcade skill throwing",    link: "https://github.com/LihkaGames/Axe-Splitter-Game/releases/download/v1.0.0/Axe.Splitter.apk" },
+    { name: "Toon Crosser",                 type: "game", keys: "arcade road crossing",     link: "https://github.com/LihkaGames/Toon-Crosser-Game/releases/download/v1.0.0/Toon.Crosser.apk" },
+    { name: "PhotoEdit Pro",                type: "app",  keys: "photo editor",             soon: true },
+    { name: "CloudNote Plus",               type: "app",  keys: "notes cloud",              soon: true },
+    { name: "FitTrack Health",              type: "app",  keys: "fitness health tracker",   soon: true },
+    { name: "MusicBox Stream",              type: "app",  keys: "music player stream",      soon: true },
+    { name: "VideoMaker",                   type: "app",  keys: "video editor",             soon: true },
+    { name: "Social Connect",               type: "app",  keys: "social chat",              soon: true }
+  ];
+
+  // ---------- STYLES ----------
+  (function injectStyle() {
+    var style = document.createElement('style');
+    style.textContent = `
     #search-results * { box-sizing: border-box; }
 
-    /* ── ANIMATED GRADIENT BACKGROUND ORBS ── */
     .search-bg-orb {
       position: fixed;
       border-radius: 50%;
@@ -137,7 +139,6 @@ var DB = [
       66%      { transform: translateY(20px) scale(0.95); }
     }
 
-    /* ── RESULTS WRAPPER ── */
     .search-results-wrap {
       display: flex;
       flex-direction: column;
@@ -146,17 +147,13 @@ var DB = [
       z-index: 1;
     }
 
-    /* ── RESULT ROW ── */
     .srr {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 16px 20px;
-      background: linear-gradient(135deg,
-        rgba(15,15,15,0.95) 0%,
-        rgba(20,20,20,0.95) 100%
-      );
+      background: linear-gradient(135deg, rgba(15,15,15,0.95) 0%, rgba(20,20,20,0.95) 100%);
       border-radius: 16px;
       border: 1px solid rgba(255,255,255,0.04);
       position: relative;
@@ -170,8 +167,6 @@ var DB = [
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
     }
-
-    /* staggered slide-in */
     .srr:nth-child(1)  { animation-delay: 0.03s; }
     .srr:nth-child(2)  { animation-delay: 0.06s; }
     .srr:nth-child(3)  { animation-delay: 0.09s; }
@@ -182,19 +177,11 @@ var DB = [
     .srr:nth-child(8)  { animation-delay: 0.24s; }
     .srr:nth-child(9)  { animation-delay: 0.27s; }
     .srr:nth-child(10) { animation-delay: 0.30s; }
-
     @keyframes rowSlideIn {
-      from {
-        opacity: 0;
-        transform: translateY(20px) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* animated green left accent bar */
     .srr::before {
       content: '';
       position: absolute;
@@ -210,24 +197,16 @@ var DB = [
       100% { background-position: 0% 200%; }
     }
 
-    /* top shimmer line */
     .srr::after {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0;
       height: 1px;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(0,230,118,0.3),
-        transparent
-      );
+      background: linear-gradient(90deg, transparent, rgba(0,230,118,0.3), transparent);
       opacity: 0;
       transition: opacity 0.35s ease;
     }
-
     .srr:hover::after { opacity: 1; }
-
     .srr:hover {
       transform: translateX(6px) scale(1.01);
       border-color: rgba(0, 200, 83, 0.2);
@@ -237,23 +216,17 @@ var DB = [
         inset 0 0 30px rgba(0,200,83,0.02);
     }
 
-    /* inner glow sweep on hover */
     .srr-glow {
       position: absolute;
       inset: 0;
       border-radius: 16px;
-      background: radial-gradient(
-        ellipse at 0% 50%,
-        rgba(0,200,83,0.06) 0%,
-        transparent 60%
-      );
+      background: radial-gradient(ellipse at 0% 50%, rgba(0,200,83,0.06) 0%, transparent 60%);
       opacity: 0;
       transition: opacity 0.4s ease;
       pointer-events: none;
     }
     .srr:hover .srr-glow { opacity: 1; }
 
-    /* ── LEFT ICON CIRCLE ── */
     .srr-icon {
       width: 44px;
       height: 44px;
@@ -265,9 +238,7 @@ var DB = [
       font-size: 1.2rem;
       flex-shrink: 0;
       position: relative;
-      box-shadow:
-        0 4px 14px rgba(0,200,83,0.3),
-        inset 0 1px 0 rgba(255,255,255,0.2);
+      box-shadow: 0 4px 14px rgba(0,200,83,0.3), inset 0 1px 0 rgba(255,255,255,0.2);
       transition: transform 0.35s cubic-bezier(.4,2,.6,1), box-shadow 0.3s ease;
       animation: iconPop 0.5s cubic-bezier(.4,2,.6,1) both;
     }
@@ -279,8 +250,6 @@ var DB = [
       transform: scale(1.12) rotate(-5deg);
       box-shadow: 0 6px 20px rgba(0,200,83,0.45);
     }
-
-    /* icon pulse ring */
     .srr-icon::after {
       content: '';
       position: absolute;
@@ -297,9 +266,7 @@ var DB = [
       50%      { transform: scale(1.1); opacity: 0; }
     }
 
-    /* ── TEXT AREA ── */
     .srr-info { min-width: 0; flex: 1; }
-
     .srr-name {
       font-weight: 700;
       font-size: 0.95rem;
@@ -312,28 +279,23 @@ var DB = [
       transition: color 0.3s ease;
     }
     .srr:hover .srr-name { color: #fff; }
-
     .srr-meta {
       display: flex;
       align-items: center;
       gap: 6px;
       flex-wrap: wrap;
     }
-
     .srr-dev {
       font-size: 0.72rem;
       color: #555;
       letter-spacing: 0.2px;
     }
-
     .srr-dot {
       width: 3px; height: 3px;
       border-radius: 50%;
       background: #333;
       flex-shrink: 0;
     }
-
-    /* type badge */
     .srr-badge {
       display: inline-flex;
       align-items: center;
@@ -356,7 +318,6 @@ var DB = [
       border: 1px solid rgba(100,180,255,0.2);
     }
 
-    /* ── PREMIUM DOWNLOAD BUTTON ── */
     .srr-btn {
       display: inline-flex;
       align-items: center;
@@ -382,34 +343,22 @@ var DB = [
         0 0 0 1px rgba(0,230,118,0.15),
         inset 0 1px 0 rgba(255,255,255,0.18);
       animation: btnGradFlow 3s ease infinite;
-      transition:
-        transform 0.3s cubic-bezier(.4,2,.6,1),
-        box-shadow 0.3s ease;
+      transition: transform 0.3s cubic-bezier(.4,2,.6,1), box-shadow 0.3s ease;
     }
-
     @keyframes btnGradFlow {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
-
-    /* shimmer sweep */
     .srr-btn::before {
       content: '';
       position: absolute;
       top: 0; left: -100%;
       width: 60%; height: 100%;
-      background: linear-gradient(
-        90deg,
-        transparent,
-        rgba(255,255,255,0.25),
-        transparent
-      );
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
       transition: left 0.55s ease;
     }
     .srr-btn:hover::before { left: 150%; }
-
-    /* outer glow ring */
     .srr-btn::after {
       content: '';
       position: absolute;
@@ -426,7 +375,6 @@ var DB = [
       0%   { transform: scale(1); opacity: 1; }
       100% { transform: scale(1.12); opacity: 0; }
     }
-
     .srr-btn:hover {
       transform: translateY(-3px) scale(1.06);
       box-shadow:
@@ -434,13 +382,10 @@ var DB = [
         0 0 25px rgba(0,230,118,0.2),
         inset 0 1px 0 rgba(255,255,255,0.25);
     }
-
     .srr-btn:active {
       transform: translateY(0) scale(0.96);
       box-shadow: 0 2px 8px rgba(0,200,83,0.3);
     }
-
-    /* download icon bounce */
     .srr-btn-icon {
       display: inline-block;
       animation: iconBounce 2s ease-in-out infinite;
@@ -457,7 +402,21 @@ var DB = [
       50%      { transform: translateY(3px); }
     }
 
-    /* ── NUMBER COUNTER BADGE ── */
+    /* "Coming soon" label (no link, not tracked) */
+    .srr-btn-soon {
+      background: rgba(255,255,255,0.06);
+      color: #777 !important;
+      box-shadow: none;
+      animation: none;
+      cursor: default;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .srr-btn-soon::before, .srr-btn-soon::after { display: none; }
+    .srr-btn-soon:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
     .srr-num {
       position: absolute;
       top: 10px; right: 10px;
@@ -468,7 +427,6 @@ var DB = [
       font-variant-numeric: tabular-nums;
     }
 
-    /* ── COUNT BADGE IN HEADING ── */
     .search-count-pill {
       display: inline-flex;
       align-items: center;
@@ -488,7 +446,6 @@ var DB = [
       to   { transform: scale(1); opacity: 1; }
     }
 
-    /* ── EMPTY STATE ── */
     .search-empty {
       text-align: center;
       padding: 70px 20px;
@@ -519,7 +476,6 @@ var DB = [
       margin: 0;
     }
 
-    /* ── SEARCH TYPING INDICATOR ── */
     .search-typing {
       display: flex;
       align-items: center;
@@ -540,7 +496,6 @@ var DB = [
       40%          { transform: scale(1); opacity: 1; }
     }
 
-    /* ── RESULT COUNT ANIMATE ── */
     .srr-count-line {
       display: flex;
       align-items: center;
@@ -556,7 +511,6 @@ var DB = [
       background: linear-gradient(90deg, rgba(0,200,83,0.2), transparent);
     }
 
-    /* ── POPULAR TAGS ── */
     .search-tag {
       display: inline-flex;
       align-items: center;
@@ -580,188 +534,179 @@ var DB = [
       transform: translateY(-2px) scale(1.05);
     }
 
-    /* ── SCROLLBAR ── */
     #search-results::-webkit-scrollbar { width: 4px; }
     #search-results::-webkit-scrollbar-track { background: transparent; }
     #search-results::-webkit-scrollbar-thumb {
       background: linear-gradient(#00c853, #00e676);
       border-radius: 4px;
     }
-
   `;
-  document.head.appendChild(style);
-})();
+    document.head.appendChild(style);
+  })();
 
-// =============================================
-// INJECT BACKGROUND ORBS
-// =============================================
-(function injectOrbs() {
-  if (!document.querySelector('.search-bg-orb')) {
-    ['search-bg-orb-1','search-bg-orb-2','search-bg-orb-3'].forEach(function(cls) {
+  // ---------- BACKGROUND ORBS ----------
+  function addOrbs() {
+    if (!document.body || document.querySelector('.search-bg-orb')) return;
+    ['search-bg-orb-1', 'search-bg-orb-2', 'search-bg-orb-3'].forEach(function (cls) {
       var orb = document.createElement('div');
       orb.className = 'search-bg-orb ' + cls;
       document.body.appendChild(orb);
     });
   }
-})();
 
-// =============================================
-// SEARCH PAGE
-// =============================================
-if (window.location.pathname.includes('search.html')) {
-
-  var params = new URLSearchParams(window.location.search);
-  var query  = params.get('q') || '';
-  var qdEl   = document.getElementById('qd');
-  var rcEl   = document.getElementById('rc');
-  var resEl  = document.getElementById('search-results');
-  var siEl   = document.getElementById('si');
-
-  // live search input
-  if (siEl) {
-    siEl.value = query;
-
-    var searchTimer;
-    siEl.addEventListener('input', function () {
-      clearTimeout(searchTimer);
-
-      // show typing dots
-      if (resEl && siEl.value.trim()) {
-        resEl.innerHTML =
-          '<div class="search-typing">' +
-          '<span></span><span></span><span></span>' +
-          '</div>';
-      }
-
-      searchTimer = setTimeout(function () {
-        runSearch(siEl.value.trim());
-      }, 280);
-    });
-
-    siEl.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter') {
-        var v = siEl.value.trim();
-        if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
-      }
-    });
-  }
-
-  if (qdEl) qdEl.textContent = query;
-  runSearch(query);
-
-  function runSearch(q) {
-    if (!resEl) return;
-
-    // ── EMPTY STATE ──
-    if (!q) {
-      if (rcEl) rcEl.innerHTML = '0';
-      resEl.innerHTML =
-        '<div class="search-empty">' +
-          '<div class="search-empty-icon">🔎</div>' +
-          '<h3>Search apps & games</h3>' +
-          '<p style="margin-bottom:20px">Try searching for your favourite game</p>' +
-          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
-            tag('Block Fusion') + tag('Racing') +
-            tag('Ludo') + tag('Snake') + tag('Puzzle') +
-          '</div>' +
-        '</div>';
-      return;
-    }
-
-    var lower   = q.toLowerCase();
-    var results = DB.filter(function (item) {
-      return item.name.toLowerCase().includes(lower);
-    });
-
-    // ── UPDATE COUNT ──
-    if (rcEl) {
-      rcEl.innerHTML =
-        results.length +
-        ' <span class="search-count-pill">' + results.length + '</span>';
-    }
-
-    // ── NO RESULTS ──
-    if (results.length === 0) {
-      resEl.innerHTML =
-        '<div class="search-empty">' +
-          '<div class="search-empty-icon">😕</div>' +
-          '<h3>No results for "' + escHtml(q) + '"</h3>' +
-          '<p style="margin-bottom:20px">Try a different keyword</p>' +
-          '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
-            tag('Block') + tag('Blitz') +
-            tag('Turbo') + tag('Crystal') + tag('Phantom') +
-          '</div>' +
-        '</div>';
-      return;
-    }
-
-    // ── RESULTS ──
-    var html =
-      '<div class="srr-count-line">' +
-        '<span>' + results.length + ' result' + (results.length > 1 ? 's' : '') + ' found</span>' +
-        '<div class="srr-count-divider"></div>' +
-      '</div>' +
-      '<div class="search-results-wrap">';
-
-    results.forEach(function (item, i) {
-      var isGame     = item.type === 'game';
-      var badgeCls   = isGame ? 'srr-badge-game' : 'srr-badge-app';
-      var badgeIcon  = isGame ? '🎮' : '📱';
-      var badgeTxt   = isGame ? 'GAME' : 'APP';
-      var emoji      = isGame ? '🎮' : '📱';
-      var num        = String(i + 1).padStart(2, '0');
-
-      html +=
-        '<div class="srr">' +
-          '<div class="srr-glow"></div>' +
-          '<span class="srr-num">' + num + '</span>' +
-
-          '<div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1;">' +
-
-            '<div class="srr-icon" style="animation-delay:' + (i * 0.05) + 's">' +
-              emoji +
-            '</div>' +
-
-            '<div class="srr-info">' +
-              '<div class="srr-name">' + escHtml(item.name) + '</div>' +
-              '<div class="srr-meta">' +
-                '<span class="srr-dev">Lihka Games</span>' +
-                '<span class="srr-dot"></span>' +
-                '<span class="srr-badge ' + badgeCls + '">' +
-                  badgeIcon + ' ' + badgeTxt +
-                '</span>' +
-              '</div>' +
-            '</div>' +
-
-          '</div>' +
-
-          '<a href="' + item.link + '" class="srr-btn" download>' +
-            '<span class="srr-btn-icon">⬇</span>' +
-            'Download' +
-          '</a>' +
-
-        '</div>';
-    });
-
-    html += '</div>';
-    resEl.innerHTML = html;
-  }
-
-  // ── HELPER: popular tag chip ──
-  function tag(label) {
-    return '<span class="search-tag" onclick="' +
-      'document.getElementById(\'si\').value=\'' + label + '\';' +
-      'runSearch(\'' + label + '\')">' +
-      label +
-    '</span>';
-  }
-
-  // ── HELPER: escape HTML ──
+  // ---------- HELPERS ----------
   function escHtml(str) {
-    return str
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
-}
+
+  function tag(label) {
+    return '<span class="search-tag" role="button" tabindex="0" data-q="' + escHtml(label) + '">' +
+      escHtml(label) + '</span>';
+  }
+
+  // ---------- PAGE LOGIC ----------
+  function init() {
+    addOrbs();
+
+    var params = new URLSearchParams(window.location.search);
+    var query  = params.get('q') || '';
+    var qdEl   = document.getElementById('qd');
+    var rcEl   = document.getElementById('rc');
+    var resEl  = document.getElementById('search-results');
+    var siEl   = document.getElementById('si');
+
+    function runSearch(q) {
+      if (!resEl) return;
+      if (qdEl) qdEl.textContent = q;
+
+      // empty state
+      if (!q) {
+        if (rcEl) rcEl.innerHTML = '0';
+        resEl.innerHTML =
+          '<div class="search-empty">' +
+            '<div class="search-empty-icon">🔎</div>' +
+            '<h3>Search apps &amp; games</h3>' +
+            '<p style="margin-bottom:20px">Try searching for your favourite game</p>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+              tag('Block Fusion') + tag('Racing') + tag('Ludo') + tag('Snake') + tag('Puzzle') +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      var lower = q.toLowerCase();
+      var results = DB.filter(function (item) {
+        return (item.name + ' ' + (item.keys || '')).toLowerCase().indexOf(lower) !== -1;
+      });
+
+      if (rcEl) {
+        rcEl.innerHTML = results.length +
+          ' <span class="search-count-pill">' + results.length + '</span>';
+      }
+
+      // no results
+      if (results.length === 0) {
+        resEl.innerHTML =
+          '<div class="search-empty">' +
+            '<div class="search-empty-icon">😕</div>' +
+            '<h3>No results for "' + escHtml(q) + '"</h3>' +
+            '<p style="margin-bottom:20px">Try a different keyword</p>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+              tag('Block') + tag('Blitz') + tag('Turbo') + tag('Crystal') + tag('Phantom') +
+            '</div>' +
+          '</div>';
+        return;
+      }
+
+      // results
+      var html =
+        '<div class="srr-count-line">' +
+          '<span>' + results.length + ' result' + (results.length > 1 ? 's' : '') + ' found</span>' +
+          '<div class="srr-count-divider"></div>' +
+        '</div>' +
+        '<div class="search-results-wrap">';
+
+      results.forEach(function (item, i) {
+        var isGame    = item.type === 'game';
+        var badgeCls  = isGame ? 'srr-badge-game' : 'srr-badge-app';
+        var emoji     = isGame ? '🎮' : '📱';
+        var badgeTxt  = isGame ? 'GAME' : 'APP';
+        var num       = String(i + 1).padStart(2, '0');
+
+        var action = item.soon
+          ? '<span class="srr-btn srr-btn-soon">Coming soon</span>'
+          : '<a href="' + escHtml(item.link) + '" class="srr-btn" data-track="Search result" rel="noopener" download>' +
+              '<span class="srr-btn-icon">⬇</span>Download' +
+            '</a>';
+
+        html +=
+          '<div class="srr" data-app="' + escHtml(item.name) + '">' +
+            '<div class="srr-glow"></div>' +
+            '<span class="srr-num">' + num + '</span>' +
+            '<div style="display:flex;align-items:center;gap:14px;min-width:0;flex:1;">' +
+              '<div class="srr-icon" style="animation-delay:' + (i * 0.05) + 's">' + emoji + '</div>' +
+              '<div class="srr-info">' +
+                '<div class="srr-name">' + escHtml(item.name) + '</div>' +
+                '<div class="srr-meta">' +
+                  '<span class="srr-dev">Lihka Games</span>' +
+                  '<span class="srr-dot"></span>' +
+                  '<span class="srr-badge ' + badgeCls + '">' + emoji + ' ' + badgeTxt + '</span>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            action +
+          '</div>';
+      });
+
+      html += '</div>';
+      resEl.innerHTML = html;
+    }
+
+    // live search input
+    if (siEl) {
+      siEl.value = query;
+      var searchTimer;
+      siEl.addEventListener('input', function () {
+        clearTimeout(searchTimer);
+        if (resEl && siEl.value.trim()) {
+          resEl.innerHTML =
+            '<div class="search-typing"><span></span><span></span><span></span></div>';
+        }
+        searchTimer = setTimeout(function () {
+          runSearch(siEl.value.trim());
+        }, 280);
+      });
+      siEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          var v = siEl.value.trim();
+          if (v) location.href = 'search.html?q=' + encodeURIComponent(v);
+        }
+      });
+    }
+
+    // popular tag chips (click or Enter)
+    function useTag(el) {
+      var chip = el.closest ? el.closest('.search-tag') : null;
+      if (!chip) return;
+      var q = chip.getAttribute('data-q') || '';
+      if (siEl) siEl.value = q;
+      runSearch(q);
+    }
+    if (resEl) {
+      resEl.addEventListener('click', function (e) { useTag(e.target); });
+      resEl.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') useTag(e.target);
+      });
+    }
+
+    runSearch(query);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
