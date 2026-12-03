@@ -1,4 +1,4 @@
-/*! Lihka Games – visitor tracker v4
+/*! Lihka Games – visitor tracker v5
  *  lihka.in  ->  Google Apps Script Web App (/exec)  ->  Google Sheet
  *
  *  - Runs only after the visitor accepted the consent banner (localStorage lihka_consent = yes)
@@ -60,13 +60,27 @@
     if (window.console) console.warn('[Lihka tracker] TOKEN is not set in js/lihka-tracker.js – nothing will be recorded.');
     return;
   }
-  if (ls.get('lihka_consent') !== 'yes') { log('stopped: visitor has not accepted analytics'); return; }
-  if (ls.get('lk_ignore') === '1')       { log('stopped: this device is ignored (lk_ignore=1). Use ?ignore=0 to undo'); return; }
+  if (ls.get('lk_ignore') === '1') {
+    log('stopped: this device is ignored (lk_ignore=1). Use ?ignore=0 to undo');
+    return;
+  }
   var host = location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:') { log('stopped: local test'); return; }
-  if (/\/admin\.html$/i.test(location.pathname)) { log('stopped: admin page'); return; }
+  if (host === 'localhost' || host === '127.0.0.1' || location.protocol === 'file:') {
+    log('stopped: local test');
+    return;
+  }
+  if (/\/admin\.html$/i.test(location.pathname)) {
+    log('stopped: admin page');
+    return;
+  }
 
-  log('started on', location.pathname);
+  function hasConsent() {
+    return ls.get('lihka_consent') === 'yes';
+  }
+
+  if (!hasConsent()) {
+    log('waiting: visitor has not accepted analytics (localStorage lihka_consent !== "yes")');
+  }
 
   /* ---------- helpers ---------- */
   function clean(t, n) {
@@ -206,13 +220,13 @@
 
   if (geoFromCache) log('location from cache →', geo.city + ', ' + geo.state + ', ' + geo.country);
 
-  /* ---------- sending ---------- */
+  /* ---------- sending (keys match Apps Script buildRow) ---------- */
   var sentCount = 0;
 
   function buildPayload(event, d) {
     d = d || {};
     return {
-      token: TOKEN,
+      t: TOKEN,
       event: event,
       app: clean(d.app, 80),
       target: clean(d.target, 300),
@@ -220,9 +234,9 @@
       title: clean(document.title, 120),
       vid: vid,
       sid: sid,
-      newVisitor: (event === 'pageview' && isNew) ? 'Yes' : 'No',
+      nv: (event === 'pageview' && isNew) ? 'Yes' : 'No',
       country: geo.country || '',
-      state: geo.state || '',
+      region: geo.state || '',
       city: geo.city || '',
       tz: tz,
       device: device,
@@ -230,15 +244,15 @@
       browser: browser,
       screen: screenSize,
       lang: lang,
-      referrer: referrer,
+      ref: referrer,
       utm: utm,
       value: (d.value === undefined || d.value === null) ? '' : d.value,
-      detail: clean(d.detail, 200),
-      ts: new Date().toISOString()
+      detail: clean(d.detail, 100)
     };
   }
 
   function send(event, d) {
+    if (!hasConsent()) { log('skipped (no consent):', event); return; }
     if (sentCount >= MAX_EVENTS) { log('limit reached, skipped', event); return; }
     sentCount++;
     var body = JSON.stringify(buildPayload(event, d));
@@ -276,11 +290,25 @@
   /* ---------- page view (sent once, never lost) ---------- */
   var pvSent = false;
   function sendPageview() {
-    if (pvSent) return;
+    if (!hasConsent() || pvSent) return;
     pvSent = true;
     send('pageview');
   }
-  geoReady.then(sendPageview);
+
+  geoReady.then(function () {
+    if (hasConsent()) {
+      log('started on', location.pathname);
+      sendPageview();
+    }
+  });
+
+  /* Support consent granted dynamically on the current page */
+  window.addEventListener('storage', function (e) {
+    if (e && e.key === 'lihka_consent' && e.newValue === 'yes') sendPageview();
+  });
+  document.addEventListener('lihka:consent-accepted', function () {
+    sendPageview();
+  });
 
   /* ---------- time on page (active time, sent once) ---------- */
   var activeMs = 0;
@@ -290,8 +318,8 @@
   function pauseClock()  { if (lastTick) { activeMs += Date.now() - lastTick; lastTick = 0; } }
   function resumeClock() { if (!lastTick) lastTick = Date.now(); }
   function flushTime() {
-    sendPageview();                       // make sure the page view exists first
-    if (timeSent) return;
+    sendPageview();
+    if (!hasConsent() || timeSent) return;
     pauseClock();
     var secs = Math.round(activeMs / 1000);
     if (secs < 1) return;
