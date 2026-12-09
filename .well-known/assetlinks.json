@@ -3,6 +3,16 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
+      "package_name": "in.lihka.stationerywala",
+      "sha256_cert_fingerprints": [
+        "1A:EE:B3:0C:0C:7E:96:6D:03:7F:6F:D2:4E:8F:28:84:53:DD:28:C4:6B:86:5B:3B:B1:AB:E3:2C:2F:81:DA:60"
+      ]
+    }
+  },
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
       "package_name": "in.lihka.printoutwala",
       "sha256_cert_fingerprints": [
         "2E:BB:D7:C6:FC:49:1E:FF:5F:57:46:23:96:11:8E:ED:56:03:3A:B7:0D:B9:3F:B5:5F:A5:53:73:1E:09:64:46"
